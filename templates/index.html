@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Expense & Budget Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div>
+        <h1>Expense &amp; Budget Tracker</h1>
+        <p>Track daily spending, monitor monthly budgets, and export CSV reports.</p>
+      </div>
+      <div class="month-picker">
+        <label for="month-filter">Month</label>
+        <input id="month-filter" type="month" />
+      </div>
+    </header>
+
+    <div id="budget-alert" class="alert hidden" role="alert"></div>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Spent</span>
+        <strong id="total-spent" class="stat-value">₹0.00</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Monthly Budget</span>
+        <strong id="budget-limit" class="stat-value">Not set</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Remaining</span>
+        <strong id="remaining-amount" class="stat-value">—</strong>
+      </div>
+    </section>
+
+    <section class="card grid-two">
+      <div>
+        <h2 id="form-heading">Add Expense</h2>
+        <form id="expense-form" class="stack">
+          <input type="hidden" id="editing-id" />
+          <div class="field">
+            <label for="title-input">Title</label>
+            <input id="title-input" type="text" placeholder="e.g. Hostel Mess / Textbooks" maxlength="100" required />
+          </div>
+          <div class="row-two">
+            <div class="field">
+              <label for="amount-input">Amount (₹)</label>
+              <input id="amount-input" type="number" step="0.01" min="0.01" placeholder="250.00" required />
+            </div>
+            <div class="field">
+              <label for="category-input">Category</label>
+              <select id="category-input" required>
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row-two">
+            <div class="field">
+              <label for="date-input">Date</label>
+              <input id="date-input" type="date" required />
+            </div>
+            <div class="field">
+              <label for="notes-input">Notes (optional)</label>
+              <input id="notes-input" type="text" maxlength="200" placeholder="Short description" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" id="save-btn" class="btn-primary">Add Expense</button>
+            <button type="button" id="cancel-edit" class="btn-secondary hidden">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <h2>Monthly Budget &amp; Breakdown</h2>
+        <form id="budget-form" class="budget-row">
+          <input id="budget-input" type="number" step="0.01" min="1" placeholder="Set monthly budget (₹)" required />
+          <button type="submit" class="btn-secondary">Save Budget</button>
+        </form>
+        <div id="category-breakdown" class="breakdown-list">
+          <p class="muted">No spending logged for this month yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Expenses</h2>
+        <div class="toolbar">
+          <select id="category-filter" aria-label="Filter by category">
+            <option value="All">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+          <a id="export-btn" class="btn-secondary link-btn" href="/api/expenses/export">Export CSV</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expenses-body">
+            <tr>
+              <td colspan="6" class="empty-state">No expenses found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
